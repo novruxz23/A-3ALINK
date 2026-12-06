@@ -1,0 +1,66 @@
+name: Windows build
+
+# Builds the Windows installer on every push, pull request and manual run
+# (Actions → Windows build → Run workflow). The installer is always attached to
+# the run as an artifact: open the run and download "DeX-Windows".
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            windows/target
+          key: windows-cargo-${{ hashFiles('windows/Cargo.lock') }}
+          restore-keys: windows-cargo-
+
+      - name: Install dependencies
+        run: npm ci
+
+      # `npm run build` (run by tauri as beforeBuildCommand) builds dex-hook
+      # first, which tauri.conf.json then bundles as a resource. `pack` then
+      # copies the installer out of target/ under its shipping name.
+      - name: Build and pack the installer
+        run: npm run pack
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeX-Windows
+          path: windows/release/*.exe
+          if-no-files-found: error
+
+      - name: Publish a release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: windows/release/*.exe
