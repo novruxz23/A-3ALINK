@@ -1,0 +1,3 @@
+DejaVu Sans (assets/DejaVuSans.ttf) is distributed under the Bitstream Vera / DejaVu free license
+(https://dejavu-fonts.github.io/License.html). It is embedded into the PDFs DeX writes so that
+Azerbaijani letters (ə, ı, ş, ğ, ç, ö, ü) are shown correctly.

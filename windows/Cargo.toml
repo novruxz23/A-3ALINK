@@ -1,0 +1,27 @@
+[workspace]
+members = ["src-tauri", "hook"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.1"
+edition = "2021"
+license = "MIT"
+
+# Release profile shared by the app and the hook relay: the hook must start fast
+# (Claude Code spawns it on every event), so we optimise for size and speed.
+# Thin LTO and a few codegen units: the full LTO link needed several GB of RAM and
+# failed with "not enough memory" on small PCs.
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 4
+# unwind (not abort): pdf-extract is wrapped in catch_unwind so a broken PDF fails one read, not the app
+panic = "unwind"
+strip = true
+
+# Development builds: no debug info (the linker needs far less memory) and the
+# dependencies are not optimised, which keeps `tauri dev` quick to build.
+[profile.dev]
+debug = 0
+split-debuginfo = "unpacked"
+incremental = true

@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What DeX's windows are allowed to do. Everything that touches the OS goes through DeX's own commands.",
+  "windows": [
+    "island",
+    "settings",
+    "stage"
+  ],
+  "permissions": [
+    "core:default",
+    "autostart:default"
+  ]
+}
