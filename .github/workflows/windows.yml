@@ -53,7 +53,7 @@ jobs:
         run: npm run pack
 
       - name: Upload the installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DeX-Windows
           path: windows/release/*.exe
