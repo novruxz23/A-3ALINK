@@ -313,6 +313,9 @@ fn build_web_bridge() {
     let target = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     let mut build = cc::Build::new();
     build.cpp(true).std("c++17").include("cpp").file("cpp/web_bridge.cpp");
+    // MSVC: Qt's headers refuse to compile without these two (cxx-qt-build
+    // passes them for its own files, not for this one).
+    build.flag_if_supported("/Zc:__cplusplus").flag_if_supported("/permissive-");
 
     let engine = if target == "windows" || target == "linux" {
         match (qmake_query("QT_INSTALL_HEADERS"), qmake_query("QT_INSTALL_LIBS")) {
